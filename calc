@@ -3,34 +3,61 @@ from tkinter import messagebox
 
 def convert():
     try:
-        if mode.get() == "lev_to_eur":
-            lev = float(entry.get())
-            euro = lev / 1.95583
-            result_label.config(text=f"{lev:.2f} BGN = {euro:.2f} EUR")
+        amount = float(entry_amount.get())
+        tax_rate = float(entry_tax.get()) / 100
+        if mode_currency.get() == "lev_to_eur":
+            converted = amount / 1.95583
+            direction = f"{amount:.2f} BGN = "
         else:
-            euro = float(entry.get())
-            lev = euro * 1.95583
-            result_label.config(text=f"{euro:.2f} EUR = {lev:.2f} BGN")
+            converted = amount * 1.95583
+            direction = f"{amount:.2f} EUR = "
+        
+        if mode_tax.get() == "add":
+            final = converted * (1 + tax_rate)
+            result_text = f"{direction}{final:.2f} (с добавен данък {tax_rate*100:.0f}%)"
+        elif mode_tax.get() == "remove":
+            final = converted / (1 + tax_rate)
+            result_text = f"{direction}{final:.2f} (с премахнат данък {tax_rate*100:.0f}%)"
+        else:
+            final = converted
+            result_text = f"{direction}{final:.2f} (без данък)"
+        
+        result_label.config(text=result_text)
     except ValueError:
-        messagebox.showerror("Грешка", "Въведи валидно число!")
+        messagebox.showerror("Грешка", "Въведи валидни числа!")
 
 # Създаване на GUI
 root = tk.Tk()
-root.title("Levro Calc")
-root.geometry("300x200")
+root.title("Levro Dev Calc с Данък")
+root.geometry("350x300")
 
-mode = tk.StringVar(value="lev_to_eur")
+# Посока на конверсия
+mode_currency = tk.StringVar(value="lev_to_eur")
+tk.Label(root, text="Избери посока на конверсия:").pack()
+tk.Radiobutton(root, text="BGN към EUR", variable=mode_currency, value="lev_to_eur").pack()
+tk.Radiobutton(root, text="EUR към BGN", variable=mode_currency, value="eur_to_lev").pack()
 
-tk.Label(root, text="Избери посока:").pack()
-tk.Radiobutton(root, text="BGN към EUR", variable=mode, value="lev_to_eur").pack()
-tk.Radiobutton(root, text="EUR към BGN", variable=mode, value="eur_to_lev").pack()
-
+# Сума
 tk.Label(root, text="Сума:").pack()
-entry = tk.Entry(root)
-entry.pack()
+entry_amount = tk.Entry(root)
+entry_amount.pack()
 
-tk.Button(root, text="Конвертирай", command=convert).pack()
+# Данък
+mode_tax = tk.StringVar(value="none")
+tk.Label(root, text="Данък:").pack()
+tk.Radiobutton(root, text="Без данък", variable=mode_tax, value="none").pack()
+tk.Radiobutton(root, text="Добави данък", variable=mode_tax, value="add").pack()
+tk.Radiobutton(root, text="Премахни данък", variable=mode_tax, value="remove").pack()
 
+tk.Label(root, text="% данък (напр. 20 за ДДС):").pack()
+entry_tax = tk.Entry(root)
+entry_tax.insert(0, "20")  # По подразбиране 20%
+entry_tax.pack()
+
+# Бутона
+tk.Button(root, text="Конвертирай", command=convert).pack(pady=10)
+
+# Резултат
 result_label = tk.Label(root, text="")
 result_label.pack()
 

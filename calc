@@ -1,0 +1,37 @@
+import tkinter as tk
+from tkinter import messagebox
+
+def convert():
+    try:
+        if mode.get() == "lev_to_eur":
+            lev = float(entry.get())
+            euro = lev / 1.95583
+            result_label.config(text=f"{lev:.2f} BGN = {euro:.2f} EUR")
+        else:
+            euro = float(entry.get())
+            lev = euro * 1.95583
+            result_label.config(text=f"{euro:.2f} EUR = {lev:.2f} BGN")
+    except ValueError:
+        messagebox.showerror("Грешка", "Въведи валидно число!")
+
+# Създаване на GUI
+root = tk.Tk()
+root.title("Levro Calc")
+root.geometry("300x200")
+
+mode = tk.StringVar(value="lev_to_eur")
+
+tk.Label(root, text="Избери посока:").pack()
+tk.Radiobutton(root, text="BGN към EUR", variable=mode, value="lev_to_eur").pack()
+tk.Radiobutton(root, text="EUR към BGN", variable=mode, value="eur_to_lev").pack()
+
+tk.Label(root, text="Сума:").pack()
+entry = tk.Entry(root)
+entry.pack()
+
+tk.Button(root, text="Конвертирай", command=convert).pack()
+
+result_label = tk.Label(root, text="")
+result_label.pack()
+
+root.mainloop()
